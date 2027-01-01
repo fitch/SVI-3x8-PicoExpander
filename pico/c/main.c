@@ -141,7 +141,9 @@ void __not_in_flash_func(core0_doorbell)() {
         uint32_t track_size = track == 0 ? 18 * 128 : 17 * 256;
         uint32_t track_base = track == 0 ? 0 : track * 17 * 256 - 2048;
 
-        uint32_t last_boundary = track_base & ~(sizeof(disk_flash_buffer) - 1);
+        // Align to the flash sector, not the buffer size: a track can start up to 3840 bytes
+        // into a sector, and 3840 + 4352 (track size) just fits in the 8192-byte buffer.
+        uint32_t last_boundary = track_base & ~(FLASH_SECTOR_SIZE - 1);
         uint32_t track_offset = track_base - last_boundary;
 
         memcpy((void *)disk_flash_buffer, (void *)(&__media_disk[last_boundary]), sizeof(disk_flash_buffer));
